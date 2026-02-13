@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sweet Reveal 3 Pages 💌</title>
+<style>
+  /* General Styles */
+  * { margin:0; padding:0; box-sizing: border-box; }
+  body, html { height:100%; font-family: 'Arial', sans-serif; background-color: black; color: white; overflow: hidden; }
+  .page { width: 100%; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; position: absolute; top:0; left:0; transition: opacity 0.8s ease, transform 0.8s ease; }
+  .hidden { opacity:0; pointer-events:none; transform: translateY(50px); }
+  .visible { opacity:1; pointer-events:auto; transform: translateY(0); }
+
+  /* Buttons */
+  button {
+    cursor: pointer;
+    background: #ff7f91;
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    font-size: 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+    transition: 0.3s;
+  }
+  button:hover { background: #e4556b; }
+
+  /* GIF Styling */
+  .gif { max-width: 300px; max-height: 300px; margin-top: 20px; border-radius: 10px; }
+
+  /* Music Lyrics */
+  #lyrics {
+    margin-top: 20px;
+    font-size: 20px;
+    line-height: 1.5;
+    text-align: center;
+    max-width: 600px;
+  }
+  #lyrics p { opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease; }
+
+  /* Heart animation */
+  .heart {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: red;
+    transform: rotate(-45deg);
+    animation: float 2s ease-out forwards;
+  }
+  .heart::before,
+  .heart::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: red;
+    border-radius: 50%;
+  }
+  .heart::before { top: -10px; left: 0; }
+  .heart::after { left: 10px; top: 0; }
+  @keyframes float {
+    0% { transform: translate(0,0) rotate(-45deg); opacity:1; }
+    100% { transform: translate(calc(-50px + 100px*var(--randX)), -150px) rotate(-45deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: INTRO -->
+<div id="page1" class="page visible">
+  <h1>Snehaa jii sunoooo....</h1>
+  <img class="gif" src="https://sweet-reveal.vercel.app/gifs/1.gif" alt="intro gif">
+  <button onclick="goToPage(2)">Sunaooo 💖</button>
+</div>
+
+<!-- PAGE 2: ARE YOU READY -->
+<div id="page2" class="page hidden">
+  <h1>Apke liye kuch haiiii...dekhna hai??</h1>
+  <img class="gif" src="https://sweet-reveal.vercel.app/gifs/2.gif" alt="ready gif">
+  <button onclick="goToPage(3)">Ha Ha!👁👁</button>
+</div>
+
+<!-- PAGE 3: MUSIC + LYRICS -->
+<div id="page3" class="page hidden">
+  <h1>i will tell you in song 🎶</h1>
+  <img class="gif" src="https://media1.tenor.com/m/-_feXo9RcjsAAAAC/mochi-peachcat.gif" alt="ready gif">
+  
+  <!-- Hidden audio (no controls) -->
+  <audio id="music" preload="none">
+    <source src="https://github.com/louisken170-jpg/all-i-dream/raw/refs/heads/main/elliot-james-reay-i-think-they-call-this-love-lyric-video-skysoundcc_jEwiVGso.mp3" type="audio/mp3">
+  </audio>
+
+  <div id="lyrics">
+    <p data-time="0.5">💫 all I dream of is your eyes 💫</p>
+    <p data-time="3">💖 All I long for is your touch 💖</p>
+    <p data-time="7">🌟 And, darlin', something tells me that's enough, mm 🌟</p>
+    <p data-time="13.8">💕 You can say that I'm a fool 💕</p>
+    <p data-time="17">✨ And I don't know very much ✨</p>
+    <p data-time="20.8">❤️ But I think they call this love ❤️</p>
+  </div>
+</div>
+
+<script>
+const pages = [document.getElementById('page1'), document.getElementById('page2'), document.getElementById('page3')];
+let heartInterval;
+
+function goToPage(num) {
+  const music = document.getElementById('music');
+  const lyricLines = document.querySelectorAll('#lyrics p');
+
+  // Show/hide pages
+  pages.forEach((page, index) => {
+    if(index === num-1){
+      page.classList.remove('hidden');
+      page.classList.add('visible');
+    } else {
+      page.classList.remove('visible');
+      page.classList.add('hidden');
+    }
+  });
+
+  if(num === 3){
+    // Play music
+    if(music){
+      music.play().catch(e => console.log("Autoplay blocked:", e));
+    }
+
+    // Start hearts animation continuously
+    if(heartInterval) clearInterval(heartInterval);
+    heartInterval = setInterval(() => {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.setProperty('--randX', Math.random());
+      heart.style.left = `${Math.random()*100}%`;
+      heart.style.top = `${Math.random()*100}%`;
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 2000);
+    }, 300);
+
+    // Reset lyrics visibility
+    lyricLines.forEach(line => line.style.opacity = 0);
+
+    // Show lyrics according to timing
+    const lyricInterval = setInterval(() => {
+      const currentTime = music.currentTime;
+      lyricLines.forEach(line => {
+        const time = parseFloat(line.getAttribute('data-time'));
+        if(currentTime >= time){
+          line.style.opacity = 1;
+          line.style.transform = 'translateY(0)';
+        }
+      });
+      if(music.ended){
+        clearInterval(lyricInterval);
+      }
+    }, 300);
+
+  } else {
+    // Stop music and hearts if leaving page 3
+    if(music){
+      music.pause();
+      music.currentTime = 0;
+    }
+    if(heartInterval) clearInterval(heartInterval);
+    // Reset lyrics
+    lyricLines.forEach(line => line.style.opacity = 0);
+  }
+}
+</script>
+</body>
+</html>
